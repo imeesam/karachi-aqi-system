@@ -1,43 +1,80 @@
-# Pearls AQI Predictor
+# Karachi AQI Intelligence
 
-An end-to-end, serverless Air Quality Index prediction system. This project forecasts AQI for the next three days by automating data collection, feature engineering, model training, and prediction serving.
+End-to-end Air Quality Index prediction system for Karachi, forecasting AQI for the next three days through automated data collection, model training, and prediction serving.
 
-## Interesting Techniques
+## Overview
 
-The implementation demonstrates several practical techniques:
+This project automates the complete AQI prediction pipeline:
 
-* **Feature Store Architecture:** Implements a centralized feature store for managing and versioning ML features, separating data engineering from model training.
-* **Scheduled Pipeline Automation:** Uses workflow orchestration to run data collection hourly and model training daily without manual intervention.
-* **Model Explainability Integration:** Incorporates techniques like SHAP and LIME to make black-box model predictions interpretable.
-* **Serverless Deployment:** Builds the entire system using serverless components to minimize infrastructure management.
-
-## Technologies & Libraries
-
-The project leverages these specific tools:
-
-* **Data Sources:** [AQICN](https://aqicn.org/api/), [OpenWeather API](https://openweathermap.org/api)
-* **Feature Store:** [Hopsworks](https://www.hopsworks.ai/) or [Vertex AI Feature Store](https://cloud.google.com/vertex-ai/docs/featurestore)
-* **ML Frameworks:** [Scikit-learn](https://scikit-learn.org/), [TensorFlow](https://www.tensorflow.org/), [PyTorch](https://pytorch.org/)
-* **Model Explainability:** [SHAP](https://shap.readthedocs.io/), [LIME](https://github.com/marcotcr/lime)
-* **Orchestration:** [Apache Airflow](https://airflow.apache.org/), [GitHub Actions](https://docs.github.com/en/actions)
-* **Dashboard & API:** [Streamlit](https://streamlit.io/), [Gradio](https://www.gradio.app/), [FastAPI](https://fastapi.tiangolo.com/)
-* **Documentation:** [Document](https://docs.google.com/document/d/1fCdXBpvRllxhjHpFGUZOcUC6sfv8qZS6sKpvcpLmhMU/edit?usp=sharing)
+- **Hourly data collection** from Open-Meteo API for Karachi's coordinates (24.86°N, 67.00°E)
+- **Daily model training** using XGBoost, Random Forest, Ridge Regression, and MLP neural networks
+- **3-day AQI forecasts** generated hourly using the latest trained models
+- **Predictions stored on Hugging Face** for easy access and versioning
 
 ## Project Structure
 
 ```
-pearls-aqi-predictor/
-├── data_pipeline/          # Feature extraction and backfilling
-├── training_pipeline/      # Model training and evaluation
-├── dashboard/              # Prediction dashboard and API
-├── cicd/                   # Pipeline automation configurations
-├── notebooks/              # Exploratory data analysis
-├── model_registry/         # Model versioning and storage
-├── docs/                   # Project documentation
-└── requirements.txt        # Python dependencies
+karachi-aqi-system/
+├── app.py                          # Streamlit dashboard interface
+├── daily_train.py                  # Daily model training pipeline
+├── hourly_predict.py               # Hourly prediction execution
+├── requirements.txt                # Python dependencies
+├── .github/
+│   └── workflows/
+│       └── hourly_prediction.yml   # GitHub Actions workflow (runs hourly)
+└── AQI_predict-1.pdf               # Project presentation
 ```
 
-* `data_pipeline/`: Contains scripts for fetching raw API data, computing features, and populating the feature store.
-* `training_pipeline/`: Handles model training, hyperparameter tuning, and performance evaluation.
-* `dashboard/`: Serves predictions through a web interface and API endpoints.
-* `notebooks/`: Includes initial data exploration and model prototyping work.
+## Key Features
+
+| Feature | Description |
+|---------|-------------|
+| **Hourly Pipeline** | Automated AQI data collection every hour via GitHub Actions |
+| **3-Day Forecasts** | AI-powered predictions using ensemble ML models |
+| **Real-time Dashboard** | Interactive Streamlit interface with current AQI and trends |
+| **Model Explainability** | SHAP/LIME integration for prediction interpretability |
+| **Serverless Deployment** | Fully serverless on Hugging Face and Streamlit Cloud |
+
+## Technologies
+
+- **Data Source**: Open-Meteo API (free, no-auth required)
+- **ML Frameworks**: Scikit-learn, XGBoost, PyTorch, TensorFlow
+- **Orchestration**: GitHub Actions (hourly), cron-based scheduling
+- **Deployment**: Hugging Face Model Hub, Streamlit Cloud
+- **Dashboard**: Streamlit with Plotly visualizations
+
+## How It Works
+
+1. **Hourly Step**: Fetch current PM2.5 and AQI from Open-Meteo API for Karachi
+2. **Feature Engineering**: Create time-based features (hour, day-of-week, month) and lag features
+3. **Daily Training**: Train multiple regression models on historical data to predict next 3 days
+4. **Prediction**: Load latest models from Hugging Face and generate 3-day AQI forecasts
+5. **Dashboard**: Serve current AQI and forecasts through interactive Streamlit interface
+
+## Running Locally
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the dashboard
+streamlit run app.py
+
+# Run hourly prediction manually
+python hourly_predict.py
+
+# Run daily training
+python daily_train.py
+```
+
+## GitHub Actions
+
+The `.github/workflows/hourly_prediction.yml` workflow runs `hourly_predict.py` automatically every hour at minute 0. It can also be triggered manually from the GitHub Actions tab.
+
+## Output
+
+Predictions are uploaded to Hugging Face model repository `imeesam/karachi-aqi-predictor` and include:
+- Current AQI and PM2.5 values
+- 3-day ahead predictions (day1, day2, day3)
+- Model metadata and feature columns
+- Timestamped prediction files
